@@ -1,6 +1,8 @@
 ---
 templateClass: homepage
-description: "DjangoCon US 2026 is a Python and Django web development conference in Chicago, Illinois, August 24-28. Join the community for talks, tutorials, and sprints."
+date: git Last Modified
+eleventyComputed:
+  description: "{% if site.phase == 'archived' %}DjangoCon US 2026 was a Python and Django web development conference in Chicago, Illinois, August 24-28. Watch the talks and see the recap.{% else %}DjangoCon US 2026 is a Python and Django web development conference in Chicago, Illinois, August 24-28. Join the community for talks, tutorials, and sprints.{% endif %}"
 ---
 
 {% layout "_layouts/default.html" %}
