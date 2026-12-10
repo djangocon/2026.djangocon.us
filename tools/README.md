@@ -31,6 +31,10 @@ uv run ruff format tools
 uv run ty check
 ```
 
+[prek](https://prek.j178.dev) runs all three from `.pre-commit-config.yaml`.
+`uvx prek install` once runs them on every commit; `uvx prek run --all-files`
+runs them by hand.
+
 ## Import the schedule from Pretalx
 
 1. Create your schedule in pretalx. This requires marking accepted talks as confirmed
@@ -368,24 +372,26 @@ import zoneinfo
 import datetime
 from pathlib import Path
 
-session_file = Path('/path/to/sessions.json')
-speaker_file = Path('/path/to/speakers.json')
+session_file = Path("/path/to/sessions.json")
+speaker_file = Path("/path/to/speakers.json")
 session_data = json.loads(session_file.read_text())
 speaker_data = json.loads(speaker_file.read_text())
 
-speakers = {speaker['ID']: speaker for speaker in speaker_data}
+speakers = {speaker["ID"]: speaker for speaker in speaker_data}
 
 output = []
 
-tz = zoneinfo.ZoneInfo('America/New_York')  # adjust for future years as needed
+tz = zoneinfo.ZoneInfo("America/New_York")  # adjust for future years as needed
 
 for talk in session_data:
-    for speaker_id in talk['Speaker IDs']:
+    for speaker_id in talk["Speaker IDs"]:
         speaker = speakers[speaker_id]
-        time = datetime.datetime.fromisoformat(talk['Start']).astimezone(tz).strftime('%A, %B %d at %I:%M %p %Z')
-        output.append({'Name': speaker['Name'], 'Email': speaker['Email'], 'Title': talk['Proposal title'], 'Start time': time})
+        time = datetime.datetime.fromisoformat(talk["Start"]).astimezone(tz).strftime("%A, %B %d at %I:%M %p %Z")
+        output.append(
+            {"Name": speaker["Name"], "Email": speaker["Email"], "Title": talk["Proposal title"], "Start time": time}
+        )
 
-with open('schedule_mail_merge.csv', 'w') as outfile:
+with open("schedule_mail_merge.csv", "w") as outfile:
     field_names = list(output[0].keys())
     writer = csv.DictWriter(outfile, fieldnames=field_names)
     writer.writeheader()

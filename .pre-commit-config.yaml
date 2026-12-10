@@ -1,0 +1,18 @@
+# Run with prek (https://prek.j178.dev): `uvx prek install` once, then it runs on every commit.
+# `uvx prek run --all-files` checks everything.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      - id: ty
+        name: ty
+        entry: uv run ty check
+        language: system
+        types: [python]
+        pass_filenames: false
