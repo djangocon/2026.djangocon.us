@@ -1,0 +1,142 @@
+{% comment %}
+  Post-conference wrap-up homepage, adapted from the 2025 site.
+
+  Expects these in the including page's front matter:
+    featured_talks:  talk permalinks to feature (up to 6)
+    featured_photos: [{src, alt}], best in multiples of 3 plus 2
+
+  The YouTube and photo buttons appear once site.youtube_link and
+  site.photos_link are set in src/_data/site.json.
+{% endcomment %}
+
+<div class="block-container">
+  <div class="wrapper">
+    <section class="flex flex-col items-center gap-8 mx-auto text-center lg:w-1/2 xl:w-[660px]">
+      <span class="bubble">{{ site.conference_dates }}</span>
+
+      <img src="/assets/img/2026/logo-styled.svg" class="w-full" alt="DjangoCon US" />
+
+      <h1 class="site-h1">{{ site.conf_year }} Recap</h1>
+
+      {% if site.youtube_link != "" or site.photos_link != "" %}
+        <div class="justify-center button-group">
+          {% if site.youtube_link != "" %}
+            <a class="button button-lg bg-primary" href="{{ site.youtube_link }}">Watch Talks on YouTube</a>
+          {% endif %}
+          {% if site.photos_link != "" %}
+            <a class="button button-lg bg-white" href="{{ site.photos_link }}">Conference Photos</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+
+<section class="p-4">
+  <img src="/assets/img/2026/54779239938_98a40e9cda_k.jpg" class="min-h-[400px] w-full object-cover rounded-xl" alt="Group photo of DjangoCon US attendees" />
+</section>
+
+<div class="block-container">
+  <div class="wrapper">
+    <div class="max-w-3xl mx-auto">
+      <h2 class="site-h2 mb-8">
+        DjangoCon US {{ site.conf_year }} brought the Django community together in Chicago!
+      </h2>
+
+      <div class="prose prose-lg">
+        <p>
+          With three full days of talks and two days of sprints, we came together
+          to learn, share, and grow. DjangoCon US continues to be a hallmark event
+          for the Django community, bringing together the people behind the
+          projects we all know and love. Thank you to our fantastic sponsors,
+          speakers, volunteers, and attendees for making this event possible.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if featured_talks.size > 0 %}
+<div class="bg-gray-100 block-container">
+  <div class="wrapper">
+    <section class="mb-8 text-center">
+      <h2 class="site-h2 mb-4">Awesome Talks</h2>
+      <p class="text-lg lg:text-xl">
+        Speakers shared {{ collections.talks.size }} talks this year. Here are a few highlights!
+      </p>
+    </section>
+
+    <ul class="grid gap-8 lg:grid-cols-3 auto-rows-fr">
+      {%- assign color_classes = "border-t-green,border-t-teal,border-t-cyan,border-t-orange" | split: "," %}
+      {%- for talk_url in featured_talks %}
+        {%- assign color_index = forloop.index0 | modulo: color_classes.size %}
+        {%- assign color_class = color_classes[color_index] %}
+        {%- for talk in collections.talks %}
+          {%- if talk.data.permalink == talk_url %}
+            {%- include "session-card.html", session:talk.data, color_class:color_class %}
+          {%- endif %}
+        {%- endfor %}
+      {%- endfor %}
+    </ul>
+
+    <div class="mt-8 justify-center button-group">
+      {% if site.youtube_link != "" %}
+        <a href="{{ site.youtube_link }}" class="button bg-primary">Watch Talks on YouTube</a>
+      {% endif %}
+      <a href="/schedule/" class="button bg-white">See all talks</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="block-container">
+  <div class="wrapper">
+    <h2 class="site-h2 mb-8">Our Presenters are Amazing</h2>
+    {% include "presenters-grid.html" %}
+  </div>
+</div>
+
+{% if featured_photos.size > 0 %}
+<div class="block-container">
+  <div class="wrapper">
+    <div class="grid gap-4 lg:grid-cols-3 auto-rows-fr">
+      <section class="flex flex-col justify-center lg:pr-8">
+        <h2 class="site-h3 mb-4">Picture Perfect</h2>
+        <p class="md:text-lg">We captured so many great moments over the week!</p>
+      </section>
+
+      {%- for photo in featured_photos %}
+        <figure class="relative">
+          <img src="{{ photo.src }}" alt="{{ photo.alt }}" class="object-cover w-full h-full rounded-xl" loading="lazy" />
+        </figure>
+      {%- endfor %}
+    </div>
+
+    {% if site.photos_link != "" %}
+      <div class="mt-8 text-center">
+        <a href="{{ site.photos_link }}" target="_blank" rel="noopener noreferrer" class="button button-lg">View the photo album</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="bg-gray-100 block-container">
+  <div class="wrapper">
+    <h2 class="site-h2 mb-4">
+      DjangoCon US {{ site.conf_year }} was possible through lots of <span aria-hidden="true">❤️</span><span class="sr-only">love</span>
+    </h2>
+    <p class="mb-8 text-xl">
+      Our organizers put hundreds of hours of heart and soul into this
+      conference. We couldn't do it without each and every one of you!
+    </p>
+    {% include "organizers-grid.html" %}
+  </div>
+</div>
+
+<div class="block-container">
+  <div class="wrapper">
+    <h2 class="site-h2 mb-10 text-center">Our Sponsors</h2>
+    {% include "sponsor-listing.html" %}
+  </div>
+</div>
