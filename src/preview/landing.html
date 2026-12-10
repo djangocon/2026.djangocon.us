@@ -1,0 +1,22 @@
+---
+title: "Preview: Coming-Soon Homepage"
+templateClass: homepage
+permalink: /preview/landing/
+noindex: true
+sitemap: false
+eleventyExcludeFromCollections: true
+---
+
+{% layout "_layouts/default.html" %}
+
+{% block header %}
+<div class="py-4 text-center text-sm bg-yellow">
+  <strong>Preview:</strong> the coming-soon homepage. The live homepage is unchanged.
+  <a href="/" class="ml-2 underline">View the live homepage</a>
+</div>
+{% include "home/landing-conf-hero.html" %}
+{% endblock %}
+
+{% block content %}
+{% include "home/landing-conf-home.html" %}
+{% endblock %}

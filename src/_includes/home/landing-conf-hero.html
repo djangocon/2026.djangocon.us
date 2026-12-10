@@ -1,0 +1,30 @@
+{% comment %}
+  Coming-soon (landing) homepage hero, adapted from the 2025 site.
+  Goes in the page's header block; pair with home/landing-conf-home.html.
+{% endcomment %}
+<div class="index-hero">
+  {% include "header.html" %}
+
+  <div id="SiteHero" class="index-wrapper">
+    <section class="flex flex-col items-center gap-8 mx-auto pb-16 lg:w-1/2 lg:py-16 xl:w-[660px]">
+      <span class="bubble">{{ site.conference_dates }}</span>
+
+      <img src="/assets/img/2026/logo-styled.svg" class="w-full" alt="DjangoCon US" />
+
+      <p class="w-3/4 text-xl text-center">
+        Coming soon to the
+        <a href="https://www.ihg.com/voco/hotels/us/en/chicago/chiwp/hoteldetail" target="_blank" rel="noopener noreferrer" class="underline-offset-4 decoration-[2px]">voco Chicago Downtown</a>
+      </p>
+
+      <div class="p-5">
+        <div class="justify-center p-2 button-group">
+          <a class="button button-lg bg-primary" href="{{ site.cfp_application }}">Submit a Talk Proposal</a>
+          <a class="button button-lg bg-white" href="{{ site.ticket_link }}">Buy Tickets</a>
+        </div>
+        <div class="justify-center p-2 button-group">
+          <a class="button button-lg bg-white" href="{{ site.mailing_list }}">Join Mailing List</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
