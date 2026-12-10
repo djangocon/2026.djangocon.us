@@ -1,7 +1,7 @@
 {% comment %}
   Post-conference wrap-up homepage, adapted from the 2025 site.
 
-  Expects these in the including page's front matter:
+  Featured talks and photos come from src/_data/recap.json:
     featured_talks:  talk permalinks to feature (up to 6)
     featured_photos: [{src, alt}], best in multiples of 3 plus 2
 
@@ -56,7 +56,7 @@
   </div>
 </div>
 
-{% if featured_talks.size > 0 %}
+{% if recap.featured_talks.size > 0 %}
 <div class="bg-gray-100 block-container">
   <div class="wrapper">
     <section class="mb-8 text-center">
@@ -68,7 +68,7 @@
 
     <ul class="grid gap-8 lg:grid-cols-3 auto-rows-fr">
       {%- assign color_classes = "border-t-green,border-t-teal,border-t-cyan,border-t-orange" | split: "," %}
-      {%- for talk_url in featured_talks %}
+      {%- for talk_url in recap.featured_talks %}
         {%- assign color_index = forloop.index0 | modulo: color_classes.size %}
         {%- assign color_class = color_classes[color_index] %}
         {%- for talk in collections.talks %}
@@ -96,7 +96,7 @@
   </div>
 </div>
 
-{% if featured_photos.size > 0 %}
+{% if recap.featured_photos.size > 0 %}
 <div class="block-container">
   <div class="wrapper">
     <div class="grid gap-4 lg:grid-cols-3 auto-rows-fr">
@@ -105,7 +105,7 @@
         <p class="md:text-lg">We captured so many great moments over the week!</p>
       </section>
 
-      {%- for photo in featured_photos %}
+      {%- for photo in recap.featured_photos %}
         <figure class="relative">
           <img src="{{ photo.src }}" alt="{{ photo.alt }}" class="object-cover w-full h-full rounded-xl" loading="lazy" />
         </figure>
