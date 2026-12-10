@@ -1,12 +1,12 @@
 import pathlib
-from typing import Any, Iterable
+from collections.abc import Iterable
+from typing import Any
 
 import frontmatter
-from slugify import slugify
 import yaml
+from slugify import slugify
 
-from models import Presenter, Schedule
-
+from models import Presenter, Social
 
 HEADER = """---
 author: DjangoCon US Organizers
@@ -59,40 +59,37 @@ def load_path(path: pathlib.Path) -> list[dict]:
 
 def generate_urls(presenter: Presenter) -> str:
     urls = []
-    if presenter.social.github:
-        urls.append(f"[github](https://github.com/{presenter.social.github})")
-    if presenter.social.twitter:
-        urls.append(f"[twitter](https://twitter.com/{presenter.social.twitter})")
-    if presenter.social.mastodon:
-        urls.append(f"[mastodon]({presenter.social.mastodon})")
-    if presenter.social.website:
-        urls.append(f"[website]({presenter.social.website})")
+    social = presenter.social or Social()
+    if social.github:
+        urls.append(f"[github](https://github.com/{social.github})")
+    if social.twitter:
+        urls.append(f"[twitter](https://twitter.com/{social.twitter})")
+    if social.mastodon:
+        urls.append(f"[mastodon]({social.mastodon})")
+    if social.website:
+        urls.append(f"[website]({social.website})")
     if not urls:
         return ""
-    return f'({", ".join(urls)})'
+    return f"({', '.join(urls)})"
 
 
 def format_talk(talk: dict[str, Any], presenters: Iterable[Presenter]) -> str:
     presenter_details = [
         f"{presenter.name} {generate_urls(presenter=presenter)}"
         for presenter in sorted(
-            (p for p in presenters if getattr(p, 'slug', slugify(p.name)) in talk["presenter_slugs"]),
-            key=lambda p: talk["presenter_slugs"].index(getattr(p, 'slug', slugify(p.name))),
+            (p for p in presenters if getattr(p, "slug", slugify(p.name)) in talk["presenter_slugs"]),
+            key=lambda p: talk["presenter_slugs"].index(getattr(p, "slug", slugify(p.name))),
         )
     ]
-    return f'{" and ".join(presenter_details)} - {talk["title"]}'
+    return f"{' and '.join(presenter_details)} - {talk['title']}"
 
 
 def parse_talks(talks: list[dict], presenters: dict[str, Presenter]) -> list[str]:
     return [
-        f'- {format_talk(talk, presenters=(presenter for slug, presenter in presenters.items() if slug in talk.get("presenter_slugs", {})))}'
+        f"- {format_talk(talk, presenters=(presenter for slug, presenter in presenters.items() if slug in talk.get('presenter_slugs', {})))}"
         for talk in sorted(
             talks,
-            key=lambda t: (
-                presenters[t["presenter_slugs"][0]].name
-                if "presenter_slugs" in t and t["presenter_slugs"]
-                else "none"
-            ),
+            key=lambda t: presenters[t["presenter_slugs"][0]].name if t.get("presenter_slugs") else "none",
         )
         if "Lightning Talks" not in talk["title"]
         and talk["category"] in {"talks", "tutorials"}
@@ -102,12 +99,9 @@ def parse_talks(talks: list[dict], presenters: dict[str, Presenter]) -> list[str
 
 def load_presenters() -> dict[str, Presenter]:
     presenters = pathlib.Path("../src/_content/presenters").glob("*.md")
-    result = (
-        Presenter(**frontmatter.loads(presenter.read_text()).metadata)
-        for presenter in presenters
-    )
+    result = (Presenter(**frontmatter.loads(presenter.read_text()).metadata) for presenter in presenters)
 
-    output = {getattr(p, 'slug', slugify(p.name)): p for p in result}
+    output = {getattr(p, "slug", slugify(p.name)): p for p in result}
     print(output)
     return output
 

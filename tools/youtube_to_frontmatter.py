@@ -113,8 +113,7 @@ def strip_presenters(yt_title: str) -> str:
 
 def load_talks() -> list[Talk]:
     names = {
-        path.stem: frontmatter.load(path).get("name", path.stem)
-        for path in (CONTENT_DIR / "presenters").glob("*.md")
+        path.stem: frontmatter.load(path).get("name", path.stem) for path in (CONTENT_DIR / "presenters").glob("*.md")
     }
     talks = []
     for directory in SESSION_DIRS:
@@ -122,12 +121,14 @@ def load_talks() -> list[Talk]:
             post = frontmatter.load(path)
             if post.get("hidden") or not post.get("permalink"):
                 continue
+            slugs = post.get("presenter_slugs")
+            slugs = slugs if isinstance(slugs, list) else []
             talks.append(
                 Talk(
                     path=path,
-                    title=post["title"],
-                    permalink=post["permalink"],
-                    presenter_names=[names[slug] for slug in post.get("presenter_slugs") or [] if slug in names],
+                    title=str(post["title"]),
+                    permalink=str(post["permalink"]),
+                    presenter_names=[str(names[slug]) for slug in slugs if slug in names],
                 )
             )
     return talks
@@ -179,7 +180,9 @@ def youtube_client(client_secrets: Path, token_path: Path):
 def show_channels(youtube) -> None:
     channels = youtube.channels().list(part="snippet", mine=True).execute().get("items", [])
     if not channels:
-        console.print("[red]Signed in, but this account has no YouTube channel. Sign in again and pick the DjangoCon US brand account.")
+        console.print(
+            "[red]Signed in, but this account has no YouTube channel. Sign in again and pick the DjangoCon US brand account."
+        )
     for channel in channels:
         console.print(f"[green]Signed in as YouTube channel:[/] {channel['snippet']['title']} ({channel['id']})")
 
@@ -188,9 +191,11 @@ def fetch_playlist_api(youtube, playlist: str) -> list[Video]:
     """Read a playlist through the API, which also works for private playlists."""
     videos, page_token = [], None
     while True:
-        response = youtube.playlistItems().list(
-            part="snippet", playlistId=playlist_id_from(playlist), maxResults=50, pageToken=page_token
-        ).execute()
+        response = (
+            youtube.playlistItems()
+            .list(part="snippet", playlistId=playlist_id_from(playlist), maxResults=50, pageToken=page_token)
+            .execute()
+        )
         for item in response.get("items", []):
             snippet = item["snippet"]
             video_id = snippet.get("resourceId", {}).get("videoId")
@@ -307,12 +312,15 @@ def set_front_matter(path: Path, values: dict[str, str]) -> bool:
 @app.command()
 def main(
     playlist: Annotated[str | None, typer.Argument(help="YouTube playlist ID or URL")] = None,
-    dry_mode: Annotated[bool, typer.Option("--dry-mode", "--dry-run", help="Report matches without changing any talk files")] = False,
+    dry_mode: Annotated[
+        bool, typer.Option("--dry-mode", "--dry-run", help="Report matches without changing any talk files")
+    ] = False,
     output_dir: Annotated[Path, typer.Option(help="Where to write report.csv")] = ROOT / ".youtube-sync",
     cache: Annotated[Path | None, typer.Option(help="Cache the playlist JSON here to avoid refetching")] = None,
     login: Annotated[bool, typer.Option("--login", help="Sign in to YouTube, show the channel, and exit")] = False,
     logout: Annotated[bool, typer.Option("--logout", help="Forget the saved YouTube sign-in and exit")] = False,
-    client_secrets: Annotated[Path, typer.Option(help="OAuth client secret JSON from Google Cloud")] = CONFIG_DIR / "client_secret.json",
+    client_secrets: Annotated[Path, typer.Option(help="OAuth client secret JSON from Google Cloud")] = CONFIG_DIR
+    / "client_secret.json",
     token: Annotated[Path, typer.Option(help="Where to cache the signed-in OAuth token")] = CONFIG_DIR / "token.json",
 ) -> None:
     if logout:
@@ -339,8 +347,17 @@ def main(
         writer.writerow(["status", "score", "reasons", "youtube_id", "youtube_title", "talk_file", "talk_title"])
         for status, group in (("match", confident), ("review", review)):
             for m in group:
-                writer.writerow([status, f"{m.score:.0f}", "; ".join(m.reasons), m.video.id, m.video.title,
-                                 m.talk.path.relative_to(ROOT), m.talk.title])
+                writer.writerow(
+                    [
+                        status,
+                        f"{m.score:.0f}",
+                        "; ".join(m.reasons),
+                        m.video.id,
+                        m.video.title,
+                        m.talk.path.relative_to(ROOT),
+                        m.talk.title,
+                    ]
+                )
         for v in unmatched_videos:
             writer.writerow(["unmatched video", "", "", v.id, v.title, "", ""])
         for t in unmatched_talks:

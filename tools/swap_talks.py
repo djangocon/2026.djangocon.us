@@ -1,16 +1,11 @@
 """Swap two talks in the schedule"""
 
-import datetime
 from pathlib import Path
 
 import frontmatter
-from slugify import slugify
 import typer
-import yaml
 
-import constants
 import models
-
 
 app = typer.Typer()
 REPO_ROOT = Path(__file__).parent.parent
@@ -33,9 +28,10 @@ def swap(
     t1_start = talk_1_schedule.start_datetime
     t1_end = talk_1_schedule.end_datetime
     t1_track = talk_1_schedule.track
-    t1_duration = t1_end - t1_start
-    t2_duration = talk_2_schedule.end_datetime - talk_2_schedule.start_datetime
-    assert t2_duration == t1_duration, "Talks are not the same length!"
+    t2_start = talk_2_schedule.start_datetime
+    t2_end = talk_2_schedule.end_datetime
+    assert t1_start and t1_end and t2_start and t2_end, "Both talks need a start_datetime and end_datetime!"
+    assert t2_end - t2_start == t1_end - t1_start, "Talks are not the same length!"
     talk_1_schedule.room = talk_2_schedule.room
     talk_1_schedule.start_datetime = talk_2_schedule.start_datetime
     talk_1_schedule.end_datetime = talk_2_schedule.end_datetime
@@ -46,24 +42,13 @@ def swap(
     talk_2_schedule.track = t1_track
     Path(talk1).unlink()
     Path(talk2).unlink()
-    output_path: Path = (
-            output_folder
-            # TODO please make this less ugly
-            / f"{talk_1_schedule.start_datetime.year}-{talk_1_schedule.start_datetime.month:0>2}"
-            f"-{talk_1_schedule.start_datetime.day:0>2}-{talk_1_schedule.start_datetime.hour:0>2}"
-            f"-{talk_1_schedule.start_datetime.minute:0>2}-{talk_1_schedule.track}-{slugify(talk_1_schedule.title)}.md"
-        )
+    output_path = output_folder / talk_1_schedule.filename
     talk_1_data.metadata.update(talk_1_schedule.model_dump(exclude_unset=True))
     output_path.write_text(frontmatter.dumps(talk_1_data))
-    output_path: Path = (
-            output_folder
-            # TODO please make this less ugly
-            / f"{talk_2_schedule.start_datetime.year}-{talk_2_schedule.start_datetime.month:0>2}"
-            f"-{talk_2_schedule.start_datetime.day:0>2}-{talk_2_schedule.start_datetime.hour:0>2}"
-            f"-{talk_2_schedule.start_datetime.minute:0>2}-{talk_2_schedule.track}-{slugify(talk_2_schedule.title)}.md"
-        )
+    output_path = output_folder / talk_2_schedule.filename
     talk_2_data.metadata.update(talk_2_schedule.model_dump(exclude_unset=True))
     output_path.write_text(frontmatter.dumps(talk_2_data))
+
 
 if __name__ == "__main__":
     app()

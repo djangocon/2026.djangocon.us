@@ -38,7 +38,13 @@ from frontmatter_to_youtube import CONFIG_DIR, ROOT, console, load_talks, show_c
 app = typer.Typer(add_completion=False)
 
 # videos.update replaces the whole status part, so these are carried over as-is.
-VIDEO_STATUS_KEEP = ("embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids", "containsSyntheticMedia")
+VIDEO_STATUS_KEEP = (
+    "embeddable",
+    "license",
+    "publicStatsViewable",
+    "selfDeclaredMadeForKids",
+    "containsSyntheticMedia",
+)
 
 
 def playlist_id_from(playlist: str) -> str:
@@ -60,9 +66,11 @@ def get_playlist(youtube, playlist_id: str) -> dict:
 def playlist_video_ids(youtube, playlist_id: str) -> list[str]:
     ids, page_token = [], None
     while True:
-        response = youtube.playlistItems().list(
-            part="contentDetails", playlistId=playlist_id, maxResults=50, pageToken=page_token
-        ).execute()
+        response = (
+            youtube.playlistItems()
+            .list(part="contentDetails", playlistId=playlist_id, maxResults=50, pageToken=page_token)
+            .execute()
+        )
         ids += [item["contentDetails"]["videoId"] for item in response.get("items", [])]
         page_token = response.get("nextPageToken")
         if not page_token:
@@ -87,7 +95,11 @@ def set_video_privacy(youtube, video: dict, privacy: str, publish_at: str | None
 
 def set_playlist_privacy(youtube, playlist: dict, privacy: str) -> None:
     """playlists.update needs the snippet title too, so send the current snippet back."""
-    snippet = {key: playlist["snippet"][key] for key in ("title", "description", "defaultLanguage") if key in playlist["snippet"]}
+    snippet = {
+        key: playlist["snippet"][key]
+        for key in ("title", "description", "defaultLanguage")
+        if key in playlist["snippet"]
+    }
     body = {"id": playlist["id"], "snippet": snippet, "status": {"privacyStatus": privacy}}
     youtube.playlists().update(part="snippet,status", body=body).execute()
 
@@ -110,13 +122,18 @@ def restore_from_backup(youtube, backup: Path, assume_yes: bool) -> None:
 @app.command()
 def main(
     playlist: Annotated[str | None, typer.Argument(help="Playlist ID or URL")] = None,
-    dry_mode: Annotated[bool, typer.Option("--dry-mode", "--dry-run", help="Show what would change without updating YouTube")] = False,
-    only: Annotated[list[str] | None, typer.Option(help="Limit videos to these video IDs or talk file names (repeatable)")] = None,
+    dry_mode: Annotated[
+        bool, typer.Option("--dry-mode", "--dry-run", help="Show what would change without updating YouTube")
+    ] = False,
+    only: Annotated[
+        list[str] | None, typer.Option(help="Limit videos to these video IDs or talk file names (repeatable)")
+    ] = None,
     privacy: Annotated[str, typer.Option(help="Privacy to set: public or unlisted")] = "public",
     yes: Annotated[bool, typer.Option("--yes", help="Don't ask before updating YouTube")] = False,
     output_dir: Annotated[Path, typer.Option(help="Where to write backups/")] = ROOT / ".youtube-sync",
     restore: Annotated[Path | None, typer.Option(help="Restore privacy settings from a backup file and exit")] = None,
-    client_secrets: Annotated[Path, typer.Option(help="OAuth client secret JSON from Google Cloud")] = CONFIG_DIR / "client_secret.json",
+    client_secrets: Annotated[Path, typer.Option(help="OAuth client secret JSON from Google Cloud")] = CONFIG_DIR
+    / "client_secret.json",
     token: Annotated[Path, typer.Option(help="Where to cache the signed-in OAuth token")] = CONFIG_DIR / "token.json",
 ) -> None:
     if privacy not in ("public", "unlisted"):
@@ -136,7 +153,11 @@ def main(
     in_playlist = playlist_video_ids(youtube, playlist_item["id"])
     video_ids = list(dict.fromkeys(in_playlist + list(talks)))
     if only:
-        video_ids = [v for v in video_ids if v in only or (v in talks and (talks[v].path.stem in only or talks[v].path.name in only))]
+        video_ids = [
+            v
+            for v in video_ids
+            if v in only or (v in talks and (talks[v].path.stem in only or talks[v].path.name in only))
+        ]
     videos = get_videos(youtube, video_ids)
 
     table = Table("Video", "Title", "Now", "Note")
@@ -144,7 +165,9 @@ def main(
     for video_id in video_ids:
         video = videos.get(video_id)
         if video is None:
-            table.add_row(video_id, talks[video_id].path.stem if video_id in talks else "", "?", "[red]not found / not ours")
+            table.add_row(
+                video_id, talks[video_id].path.stem if video_id in talks else "", "?", "[red]not found / not ours"
+            )
             continue
         status = video["status"]
         notes = []
@@ -161,7 +184,9 @@ def main(
     console.print(table)
 
     change_playlist = playlist_item["status"]["privacyStatus"] != privacy
-    console.print(f"{len(to_change)} videos to make {privacy}; playlist {'→ ' + privacy if change_playlist else 'already ' + privacy}.")
+    console.print(
+        f"{len(to_change)} videos to make {privacy}; playlist {'→ ' + privacy if change_playlist else 'already ' + privacy}."
+    )
     if dry_mode or not (to_change or change_playlist):
         return
     if not yes and not typer.confirm(f"Make these {privacy} on YouTube?"):

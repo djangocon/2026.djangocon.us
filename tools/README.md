@@ -20,6 +20,17 @@
 4. `git add requirements.txt`
 5. Commit and push your changes
 
+## Lint and type-check
+
+Settings live in the root `pyproject.toml`; the `dev` group installs ruff,
+ty (>=1.0.0), and the scripts' dependencies so ty can resolve imports.
+
+```shell
+uv run ruff check tools
+uv run ruff format tools
+uv run ty check
+```
+
 ## Import the schedule from Pretalx
 
 1. Create your schedule in pretalx. This requires marking accepted talks as confirmed

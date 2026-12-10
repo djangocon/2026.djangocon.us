@@ -49,8 +49,8 @@ import re
 import textwrap
 import zipfile
 from dataclasses import dataclass
-from difflib import SequenceMatcher
 from datetime import datetime
+from difflib import SequenceMatcher
 from pathlib import Path, PurePosixPath
 from typing import Annotated
 
@@ -172,7 +172,9 @@ def youtube_client(client_secrets: Path, token_path: Path):
 def show_channels(youtube) -> None:
     channels = youtube.channels().list(part="snippet", mine=True).execute().get("items", [])
     if not channels:
-        console.print("[red]Signed in, but this account has no YouTube channel. Sign in again and pick the DjangoCon US brand account.")
+        console.print(
+            "[red]Signed in, but this account has no YouTube channel. Sign in again and pick the DjangoCon US brand account."
+        )
     for channel in channels:
         console.print(f"[green]Signed in as YouTube channel:[/] {channel['snippet']['title']} ({channel['id']})")
 
@@ -189,21 +191,25 @@ def primary_language(tag: str) -> str:
 
 SRT_TIME = re.compile(r"(\d+):(\d+):(\d+)[,.](\d+)")
 
+
 def parse_srt(text):
     """[(start_seconds, text)] from an SRT file."""
     cues = []
     for block in re.split(r"\n\s*\n", text.strip()):
         lines = block.strip().splitlines()
-        stamp = next((l for l in lines if "-->" in l), None)
-        if not stamp:
+        stamp = next((line for line in lines if "-->" in line), None)
+        match = SRT_TIME.search(stamp) if stamp else None
+        if not stamp or not match:
             continue
-        h, m, s, ms = map(int, SRT_TIME.search(stamp).groups())
-        body = " ".join(l for l in lines[lines.index(stamp) + 1:]).strip()
+        h, m, s, ms = map(int, match.groups())
+        body = " ".join(lines[lines.index(stamp) + 1 :]).strip()
         cues.append((h * 3600 + m * 60 + s + ms / 1000, body))
     return cues
 
+
 def norm(word):
     return re.sub(r"[^a-z0-9]", "", word.lower())
+
 
 def asr_word_times(cues):
     """Spread each cue's words evenly between its start and the next cue's start."""
@@ -217,6 +223,7 @@ def asr_word_times(cues):
                 words.append((norm(t), start + span * j / max(len(tokens), 1)))
     return words
 
+
 def time_transcript(transcript: str, cues):
     """Return [(word, seconds)] for every word in the transcript, aligned to ASR timings."""
     paras = [p.split() for p in transcript.splitlines() if p.strip()]
@@ -224,37 +231,43 @@ def time_transcript(transcript: str, cues):
     asr = asr_word_times(cues)
     a = [norm(w) for w, _ in ours]
     b = [w for w, _ in asr]
-    times = [None] * len(ours)
+    times: list[float | None] = [None] * len(ours)
     for blk in SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks():
         for k in range(blk.size):
             times[blk.a + k] = asr[blk.b + k][1]
     # Fill gaps by interpolating between known neighbours.
-    known = [i for i, t in enumerate(times) if t is not None]
+    known = {i: t for i, t in enumerate(times) if t is not None}
     if not known:
         raise ValueError("transcript doesn't match the automatic captions at all")
     for i in range(len(times)):
         if times[i] is None:
             prev = max((k for k in known if k < i), default=None)
             nxt = min((k for k in known if k > i), default=None)
-            if prev is None:
-                times[i] = max(times[nxt] - 0.3 * (nxt - i), 0.0)  # lead-in before the first match
-            elif nxt is None:
-                times[i] = times[prev] + 0.3 * (i - prev)
-            else:
-                times[i] = times[prev] + (times[nxt] - times[prev]) * (i - prev) / (nxt - prev)
+            if prev is None and nxt is not None:
+                times[i] = max(known[nxt] - 0.3 * (nxt - i), 0.0)  # lead-in before the first match
+            elif nxt is None and prev is not None:
+                times[i] = known[prev] + 0.3 * (i - prev)
+            elif prev is not None and nxt is not None:
+                times[i] = known[prev] + (known[nxt] - known[prev]) * (i - prev) / (nxt - prev)
     matched = len(known) / len(ours)
     return [(w, t, p) for (w, p), t in zip(ours, times)], matched
+
 
 def build_captions(timed, width=42, max_lines=2, max_seconds=6.0):
     """Group timed words into captions that never cross a speaker turn or sentence end."""
     captions, current = [], []
+
     def flush():
         if current:
             captions.append(current[:])
             current.clear()
+
     for i, (word, t, para) in enumerate(timed):
-        if current and (para != current[-1][2] or t - current[0][1] > max_seconds
-                        or len(textwrap.wrap(" ".join(w for w, _, _ in current + [(word, t, para)]), width)) > max_lines):
+        if current and (
+            para != current[-1][2]
+            or t - current[0][1] > max_seconds
+            or len(textwrap.wrap(" ".join(w for w, _, _ in current + [(word, t, para)]), width)) > max_lines
+        ):
             flush()
         current.append((word, t, para))
         if re.search(r"[.!?]$", word) and len(" ".join(w for w, _, _ in current)) > width * 0.6:
@@ -262,10 +275,15 @@ def build_captions(timed, width=42, max_lines=2, max_seconds=6.0):
     flush()
     return captions
 
+
 def to_srt(captions):
     def stamp(sec):
-        ms = int(round(sec * 1000)); h, ms = divmod(ms, 3600000); m, ms = divmod(ms, 60000); s, ms = divmod(ms, 1000)
+        ms = round(sec * 1000)
+        h, ms = divmod(ms, 3600000)
+        m, ms = divmod(ms, 60000)
+        s, ms = divmod(ms, 1000)
         return f"{h:02}:{m:02}:{s:02},{ms:03}"
+
     # Start times strictly increase, at least MIN_GAP apart, so no caption is empty.
     MIN_GAP = 0.4
     starts = []
@@ -299,7 +317,8 @@ def plan_uploads(youtube, captions: list[Caption], language: str, replace: bool)
             # Compare primary language only: Studio uploads are often tagged
             # "en-US" while we upload "en", and both count as the same track.
             ours = [
-                t for t in tracks
+                t
+                for t in tracks
                 if t["snippet"].get("trackKind", "").lower() != "asr"
                 and primary_language(t["snippet"].get("language", "")) == primary_language(language)
             ]
@@ -350,19 +369,30 @@ def upload(youtube, plan: Plan, language: str, name: str, draft: bool, srt_dir: 
 
 @app.command()
 def main(
-    source: Annotated[Path | None, typer.Argument(help="Zip file or folder of <video_id>.txt/.srt/.vtt caption files")] = None,
-    dry_mode: Annotated[bool, typer.Option("--dry-mode", "--dry-run", help="Show what would be uploaded without uploading")] = False,
-    only: Annotated[list[str] | None, typer.Option(help="Limit to these video IDs or talk file names (repeatable)")] = None,
-    replace: Annotated[bool, typer.Option("--replace", help="Replace our existing caption track instead of skipping it")] = False,
+    source: Annotated[
+        Path | None, typer.Argument(help="Zip file or folder of <video_id>.txt/.srt/.vtt caption files")
+    ] = None,
+    dry_mode: Annotated[
+        bool, typer.Option("--dry-mode", "--dry-run", help="Show what would be uploaded without uploading")
+    ] = False,
+    only: Annotated[
+        list[str] | None, typer.Option(help="Limit to these video IDs or talk file names (repeatable)")
+    ] = None,
+    replace: Annotated[
+        bool, typer.Option("--replace", help="Replace our existing caption track instead of skipping it")
+    ] = False,
     language: Annotated[str, typer.Option(help="Caption language (BCP-47)")] = "en",
     name: Annotated[str, typer.Option(help="Caption track name shown in the YouTube player")] = "English",
     draft: Annotated[bool, typer.Option("--draft", help="Upload as unpublished drafts")] = False,
     yes: Annotated[bool, typer.Option("--yes", help="Don't ask before uploading")] = False,
     output_dir: Annotated[Path, typer.Option(help="Where to write upload logs")] = ROOT / ".youtube-sync",
-    undo: Annotated[Path | None, typer.Option(help="Delete the caption tracks created by a logged run and exit")] = None,
+    undo: Annotated[
+        Path | None, typer.Option(help="Delete the caption tracks created by a logged run and exit")
+    ] = None,
     login: Annotated[bool, typer.Option("--login", help="Sign in to YouTube, show the channel, and exit")] = False,
     logout: Annotated[bool, typer.Option("--logout", help="Forget the saved YouTube sign-in and exit")] = False,
-    client_secrets: Annotated[Path, typer.Option(help="OAuth client secret JSON from Google Cloud")] = CONFIG_DIR / "client_secret.json",
+    client_secrets: Annotated[Path, typer.Option(help="OAuth client secret JSON from Google Cloud")] = CONFIG_DIR
+    / "client_secret.json",
     token: Annotated[Path, typer.Option(help="Where to cache the signed-in OAuth token")] = CONFIG_DIR / "token.json",
 ) -> None:
     from googleapiclient.errors import HttpError
@@ -414,13 +444,20 @@ def main(
     for plan in plans:
         kind = "timed" if plan.caption.timed else "transcript, timed from ASR"
         action = plan.action + (f" ({plan.reason})" if plan.reason else "")
-        table.add_row(plan.caption.video_id, talks.get(plan.caption.video_id, "?"),
-                      f"{PurePosixPath(plan.caption.filename).name} [{kind}]", action, style=styles[plan.action])
+        table.add_row(
+            plan.caption.video_id,
+            talks.get(plan.caption.video_id, "?"),
+            f"{PurePosixPath(plan.caption.filename).name} [{kind}]",
+            action,
+            style=styles[plan.action],
+        )
     console.print(table)
 
     todo = [p for p in plans if p.action != "skip"]
-    cost = sum((QUOTA_UPDATE if p.action == "replace" else QUOTA_INSERT) + (0 if p.caption.timed else QUOTA_DOWNLOAD)
-               for p in todo)
+    cost = sum(
+        (QUOTA_UPDATE if p.action == "replace" else QUOTA_INSERT) + (0 if p.caption.timed else QUOTA_DOWNLOAD)
+        for p in todo
+    )
     console.print(
         f"{len(todo)} to upload, {len(plans) - len(todo)} skipped. "
         f"Quota: about {cost} units for the uploads (checking used {len(captions) * QUOTA_LIST}); the daily limit is 10,000."
@@ -444,15 +481,25 @@ def main(
             continue
         except HttpError as error:
             if is_quota_error(error):
-                console.print(f"[red]Quota used up after {len(log)} uploads. Run the same command again tomorrow; finished videos are skipped.")
+                console.print(
+                    f"[red]Quota used up after {len(log)} uploads. Run the same command again tomorrow; finished videos are skipped."
+                )
                 break
             console.print(f"[red]Failed {plan.caption.video_id} ({plan.caption.filename}): {error}")
             continue
-        log.append({"video_id": plan.caption.video_id, "caption_id": result["id"], "action": plan.action,
-                    "file": plan.caption.filename})
+        log.append(
+            {
+                "video_id": plan.caption.video_id,
+                "caption_id": result["id"],
+                "action": plan.action,
+                "file": plan.caption.filename,
+            }
+        )
         log_path.write_text(json.dumps(log, indent=2))
         verb = "Replaced" if plan.action == "replace" else "Uploaded"
-        console.print(f"[green]{verb}[/] {plan.caption.video_id} ({talks.get(plan.caption.video_id, plan.caption.filename)})")
+        console.print(
+            f"[green]{verb}[/] {plan.caption.video_id} ({talks.get(plan.caption.video_id, plan.caption.filename)})"
+        )
 
     if log:
         console.print(f"Done: {len(log)} of {len(todo)}. Log: {log_path} (undo with --undo {log_path})")

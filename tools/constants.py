@@ -1,7 +1,7 @@
 import datetime
 import json
-from pathlib import Path
 import zoneinfo
+from pathlib import Path
 
 REPO_ROOT = Path(__file__).parent.parent
 SITE_JSON_FILE = REPO_ROOT / "src" / "_data" / "site.json"
@@ -48,9 +48,7 @@ LIGHTNING_TALK_END_TIME = datetime.time(13)
 LUNCH_END_TIME = datetime.time(13, 45)
 
 ORIENTATION_ORGANIZER_SLUG = "kojo-idrissa"
-ORIENTATION_START = datetime.datetime.combine(
-    TALK_DAY_1, datetime.time(8, 15), tzinfo=CONFERENCE_TZ
-)
+ORIENTATION_START = datetime.datetime.combine(TALK_DAY_1, datetime.time(8, 15), tzinfo=CONFERENCE_TZ)
 ORIENTATION_END = ORIENTATION_START + datetime.timedelta(minutes=30)
 
 DAY_1_OPENING_REMARKS_START = ORIENTATION_END
@@ -58,23 +56,17 @@ DAY_1_OPENING_REMARKS_END = DAY_1_OPENING_REMARKS_START + datetime.timedelta(min
 DAY_1_KEYNOTE_START = DAY_1_OPENING_REMARKS_END
 DAY_1_KEYNOTE_END = DAY_1_KEYNOTE_START + datetime.timedelta(minutes=45)
 
-DAY_2_OPENING_REMARKS_START = datetime.datetime.combine(
-    TALK_DAY_2, datetime.time(9), tzinfo=CONFERENCE_TZ
-)
+DAY_2_OPENING_REMARKS_START = datetime.datetime.combine(TALK_DAY_2, datetime.time(9), tzinfo=CONFERENCE_TZ)
 DAY_2_OPENING_REMARKS_END = DAY_2_OPENING_REMARKS_START + datetime.timedelta(minutes=5)
 DAY_2_KEYNOTE_START = DAY_2_OPENING_REMARKS_END
 DAY_2_KEYNOTE_END = DAY_2_KEYNOTE_START + datetime.timedelta(minutes=45)
 
-DAY_3_OPENING_REMARKS_START = datetime.datetime.combine(
-    TALK_DAY_3, datetime.time(9), tzinfo=CONFERENCE_TZ
-)
+DAY_3_OPENING_REMARKS_START = datetime.datetime.combine(TALK_DAY_3, datetime.time(9), tzinfo=CONFERENCE_TZ)
 DAY_3_OPENING_REMARKS_END = DAY_3_OPENING_REMARKS_START + datetime.timedelta(minutes=5)
 DAY_3_KEYNOTE_START = DAY_3_OPENING_REMARKS_END
 DAY_3_KEYNOTE_END = DAY_3_KEYNOTE_START + datetime.timedelta(minutes=45)
 
-CLOSING_REMARKS_START = datetime.datetime.combine(
-    TALK_DAY_3, datetime.time(16, 40), tzinfo=CONFERENCE_TZ
-)
+CLOSING_REMARKS_START = datetime.datetime.combine(TALK_DAY_3, datetime.time(16, 40), tzinfo=CONFERENCE_TZ)
 CLOSING_REMARKS_END = CLOSING_REMARKS_START + datetime.timedelta(minutes=20)
 
 # PANEL_START = datetime.datetime.combine(
@@ -85,7 +77,7 @@ CLOSING_REMARKS_END = CLOSING_REMARKS_START + datetime.timedelta(minutes=20)
 # TODO once catering menus are live: update this with the blog post
 CATERING_MENU_LINK = None
 
-if CATERING_MENU_LINK:
+if CATERING_MENU_LINK:  # ty: ignore[redundant-condition]  # placeholder until catering menus are live
     SUNDAY_BREAKFAST_LINK = f"{CATERING_MENU_LINK}/#sunday-breakfast"
     MONDAY_BREAKFAST_LINK = f"{CATERING_MENU_LINK}/#monday-breakfast"
     TUESDAY_BREAKFAST_LINK = f"{CATERING_MENU_LINK}/#tuesday-breakfast"

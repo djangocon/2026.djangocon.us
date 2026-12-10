@@ -1,0 +1,40 @@
+# Lint and type-check settings for the Python scripts in tools/.
+# The scripts carry their own dependencies (PEP 723); the dev group mirrors
+# them so ty can resolve imports: `uv run ruff check`, `uv run ty check`.
+[project]
+name = "djangocon-us-tools"
+version = "0"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "google-api-python-client",
+    "google-auth-oauthlib",
+    "pydantic",
+    "python-frontmatter",
+    "python-slugify",
+    "pyyaml",
+    "rich",
+    "ruff>=0.17",
+    "ty>=1.0.0",
+    "typer",
+    "yt-dlp",
+]
+
+[tool.ruff]
+line-length = 120
+src = ["tools"]
+include = ["tools/**/*.py"]
+
+[tool.ruff.lint]
+extend-select = ["E4", "E7", "E9"]
+
+[tool.ty.environment]
+extra-paths = ["tools"]
+
+[tool.ty.src]
+include = ["tools"]
