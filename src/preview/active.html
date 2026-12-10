@@ -1,0 +1,22 @@
+---
+title: "Preview: Conference Homepage"
+templateClass: homepage
+permalink: /preview/active/
+noindex: true
+sitemap: false
+eleventyExcludeFromCollections: true
+---
+
+{% layout "_layouts/default.html" %}
+
+{% block header %}
+<div class="py-4 text-center text-sm bg-yellow">
+  <strong>Preview:</strong> the conference-cycle (active) homepage.
+  <a href="/" class="ml-2 underline">View the live homepage</a>
+</div>
+{% include "home/active-conf-hero.html" %}
+{% endblock %}
+
+{% block content %}
+{% include "home/active-conf-home.html" %}
+{% endblock %}

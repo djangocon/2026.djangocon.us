@@ -21,17 +21,20 @@ This opens a local server at `http://localhost:8080/` and watches for changes to
 
 ## Conference Phases
 
-The homepage moves through three phases: a coming-soon landing page, the main
-site during the conference cycle, and a post-conference recap.
+The homepage follows `"phase"` in `src/_data/site.json`:
 
-* The live homepage is `src/index.html`.
-* The post-conference recap lives in `src/_includes/home/archived-conf-home.html`
-  and can be previewed at `/preview/archived/` (`src/preview/archived.html`,
-  not indexed or in the sitemap). Featured talks and photos are set in that
-  page's front matter; the YouTube and photo buttons appear once
-  `youtube_link` and `photos_link` are set in `src/_data/site.json`.
+| Phase | Homepage | Templates | Preview |
+| --- | --- | --- | --- |
+| `landing` | Coming soon | `src/_includes/home/landing-conf-{hero,home}.html` | `/preview/landing/` |
+| `active` | Conference cycle | `src/_includes/home/active-conf-{hero,home}.html` | `/preview/active/` |
+| `archived` | Post-conference recap | `src/_includes/home/archived-conf-home.html` | `/preview/archived/` |
 
-The `phase` value in `site.json` is not wired up yet.
+`src/index.html` picks the templates; the preview pages (`src/preview/`) show
+each version regardless of the phase and aren't indexed or in the sitemap.
+
+The recap's featured talks and photos are set in `src/_data/recap.json`. Its
+YouTube and photo buttons appear once `youtube_link` and `photos_link` are set
+in `site.json`.
 
 ## Date Formatting
 

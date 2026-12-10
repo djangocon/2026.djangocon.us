@@ -1,0 +1,35 @@
+{% comment %}
+  Conference-cycle (active) homepage hero. Goes in the page's header block;
+  pair with home/active-conf-home.html.
+{% endcomment %}
+<div class="index-hero">
+  {% include "header.html" %}
+
+  <div id="SiteHero" class="index-wrapper">
+    <section class="flex flex-col items-center gap-8 mx-auto lg:w-1/2 lg:py-16 xl:w-[660px]">
+      <span class="bubble">{{ site.conference_dates }}</span>
+
+      <img src="/assets/img/2026/logo-styled.svg" class="w-full" alt="DjangoCon US" />
+
+      <p class="text-xl text-center w-3/4">Join us for five days of inspiration, education, and networking at the <a href="https://www.ihg.com/voco/hotels/us/en/chicago/chiwp/hoteldetail" target="_blank" rel="noopener noreferrer" class="underline-offset-4 decoration-[2px]">voco Chicago Downtown</a>
+      </p>
+
+      <div class="p-5">
+        <div class="justify-center p-2 button-group">
+          <a class="button button-lg bg-white" href="/schedule/">Talk Schedule</a>
+          <a class="button button-lg bg-white" href="{{ site.hotel_reservation_link }}">Book a Hotel Room</a>
+        </div>
+        <div class="justify-center p-2 button-group">
+          <a class="button button-lg bg-primary" href="{{ site.ticket_link }}">Buy Tickets</a>
+          <a class="button button-lg bg-white" href="{{ site.mailing_list }}">Join Mailing List</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="index-hero-stats grid grid-cols-3">
+    <p><span>400+</span> Attendees</p>
+    <p><span>25+</span> Talks</p>
+    <p><span>5</span> Days</p>
+  </div>
+</div>

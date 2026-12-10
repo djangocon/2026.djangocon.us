@@ -1,6 +1,8 @@
 ---
 templateClass: homepage
-description: "DjangoCon US 2026 is a Python and Django web development conference in Chicago, Illinois, August 24-28. Join the community for talks, tutorials, and sprints."
+date: git Last Modified
+eleventyComputed:
+  description: "{% if site.phase == 'archived' %}DjangoCon US 2026 was a Python and Django web development conference in Chicago, Illinois, August 24-28. Watch the talks and see the recap.{% else %}DjangoCon US 2026 is a Python and Django web development conference in Chicago, Illinois, August 24-28. Join the community for talks, tutorials, and sprints.{% endif %}"
 ---
 
 {% layout "_layouts/default.html" %}
@@ -34,7 +36,8 @@ description: "DjangoCon US 2026 is a Python and Django web development conferenc
     "@type": "Organization",
     "name": "DjangoCon US",
     "url": "https://djangocon.us"
-  },
+  }
+{%- if site.phase == "active" %},
   "offers": {
     "@type": "Offer",
     "url": "{{ site.ticket_link }}",
@@ -42,146 +45,33 @@ description: "DjangoCon US 2026 is a Python and Django web development conferenc
     "priceCurrency": "USD",
     "availability": "https://schema.org/InStock"
   }
+{%- endif %}
 }
 </script>
 {% endblock %}
 
+{% comment %}
+  The homepage version follows "phase" in src/_data/site.json:
+  landing (coming soon), active (conference cycle), or archived (recap).
+  Each is previewable at /preview/<phase>/.
+{% endcomment %}
+
 {% block header %}
-<div class="index-hero">
-  {% include "header.html" %}
-
-  <div id="SiteHero" class="index-wrapper">
-    <section class="flex flex-col items-center gap-8 mx-auto lg:w-1/2 lg:py-16 xl:w-[660px]">
-      <span class="bubble">{{ site.conference_dates }}</span>
-
-      <img src="/assets/img/2026/logo-styled.svg" class="w-full" alt="DjangoCon US" />
-
-      <p class="text-xl text-center w-3/4">Join us for five days of inspiration, education, and networking at the <a href="https://www.ihg.com/voco/hotels/us/en/chicago/chiwp/hoteldetail" target="_blank" rel="noopener noreferrer" class="underline-offset-4 decoration-[2px]">voco Chicago Downtown</a>
-      </p>
-
-      <div class="p-5">
-        <div class="justify-center p-2 button-group">
-          <a class="button button-lg bg-white" href="/schedule/">Talk Schedule</a>
-          <a class="button button-lg bg-white" href="{{ site.hotel_reservation_link }}">Book a Hotel Room</a>
-        </div>
-        <div class="justify-center p-2 button-group">
-          <a class="button button-lg bg-primary" href="{{ site.ticket_link }}">Buy Tickets</a>
-          <a class="button button-lg bg-white" href="{{ site.mailing_list }}">Join Mailing List</a>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <div class="index-hero-stats grid grid-cols-3">
-    <p><span>400+</span> Attendees</p>
-    <p><span>25+</span> Talks</p>
-    <p><span>5</span> Days</p>
-  </div>
-</div>
+  {% if site.phase == "landing" %}
+    {% include "home/landing-conf-hero.html" %}
+  {% elsif site.phase == "active" %}
+    {% include "home/active-conf-hero.html" %}
+  {% else %}
+    {% include "header.html" %}
+  {% endif %}
 {% endblock %}
 
 {% block content %}
-  <section class="p-4">
-    <img src="/assets/img/2026/54779239938_98a40e9cda_k.jpg" class="my-8 min-h-[400px] w-full object-cover rounded-xl" alt="Group photo of attendees at DjangoCon US 2025" />
-  </section>
-
-  <div class="pt-0 lg:pt-8 block-container">
-    <div class="wrapper">
-      <div class="grid-cols-2 gap-16 text-center lg:grid lg:text-left align-center">
-        <section class="my-6">
-          <h2 class="site-h3 mb-4">For Djangonauts of all levels</h2>
-          <p class="mb-6">
-            DjangoCon US has something for everyone, from the person who develops Django applications for a living to the person who just tinkers in their spare time.
-          </p>
-          <a class="button button-lg" href="/about">About DjangoCon US</a>
-        </section>
-
-        <ul class="items-center self-end gap-6 py-4 text-left lg:gap-0 md:flex lg:flex-col lg:items-start">
-          <li>
-            {%
-              include 'date-card.html',
-              month:"Aug",
-              days:"9, 11",
-              heading:'<a href="/news/contribution-sprints/#preparing-for-a-contribution-sprint">Sprint office hours: Get help getting set up</a>'
-            %}
-          </li>
-          <li>
-            {%
-              include 'date-card.html',
-              month:"Aug",
-              days:"24-26",
-              heading:'<a href="/schedule/">Talks: Dozens of talks chosen by the community</a>'
-            %}
-          </li>
-          <li>
-            {%
-              include 'date-card.html',
-              month:"Aug",
-              days:"27-28",
-              heading:'<a href="/sprints/">Sprints: Team up to work on Django!</a>'
-            %}
-          </li>
-        </ul>
-      </div>
-    </div>
-  </div>
-
-  <div class="block-container">
-    <div class="wrapper">
-      <h2 class="site-h2 mb-8 text-center lg:mb-12">Latest News</h2>
-
-      <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {% assign featured_count = 0 %}
-        {% for post in collections.posts reversed %}
-          {% if post.data.featured and featured_count < 3 %}
-            {% assign featured_count = featured_count | plus: 1 %}
-            <article class="featured-news-card">
-              <time
-                class="text-sm tracking-wide text-black-400 uppercase"
-                datetime="{{ post.date }}">{{ post.data.published_datetime | formatDateTime: "MMMM d, yyyy" }}</time>
-              <h3 class="font-heading text-xl text-dark-blue mt-2 lg:text-2xl">
-                <a href="{{ post.url }}" class="reverse-link">{{ post.data.title | escape }}</a>
-              </h3>
-              {%- if post.data.page.excerpt -%}
-                <div class="mt-3 text-sm text-black-500 line-clamp-3">
-                  {{ post.data.page.excerpt | markdown }}
-                </div>
-              {%- endif -%}
-            </article>
-          {% endif %}
-        {% endfor %}
-      </div>
-
-      <div class="mt-8 text-center lg:mt-12">
-        <a href="/news" class="button">All News</a>
-      </div>
-    </div>
-  </div>
-
-  <div class="block-container">
-    <div class="text-center wrapper">
-      <h2 class="site-h2 mb-8 lg:mb-16">Our Sponsors</h2>
-
-      <ul class="site-sponsors">
-        {% assign sponsor_order = "Platinum,Gold,Silver,Community,Opportunity Grants" | split: "," %}
-        {% for level in sponsor_order %}
-          {% for sponsor in collections.sponsors %}
-            {% if sponsor.data.level == level %}
-            <li class="site-sponsor">
-              <a href="{{ sponsor.data.url.target }}" target="_blank" rel="noopener noreferrer sponsored">
-                <img
-                  src="/sponsors/{{ sponsor.data.logo.filename }}"
-                  alt="{{ sponsor.data.name }} logo"
-                  class="my-2 h-16 max-w-40 object-contain w-auto">
-                <span class="px-3 py-1 bg-white rounded-xl text-xs font-semibold">{{ sponsor.data.level }}</span>
-              </a>
-            </li>
-            {% endif %}
-          {% endfor %}
-        {% endfor %}
-      </ul>
-
-      <a href="/sponsors" class="my-12 lg:mt-20 inline-block text-xl button">Become a Sponsor</a>
-    </div>
-  </div>
+  {% if site.phase == "landing" %}
+    {% include "home/landing-conf-home.html" %}
+  {% elsif site.phase == "active" %}
+    {% include "home/active-conf-home.html" %}
+  {% else %}
+    {% include "home/archived-conf-home.html" %}
+  {% endif %}
 {% endblock %}

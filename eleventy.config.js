@@ -35,7 +35,7 @@ module.exports = (config) => {
   });
   config.addPassthroughCopy("src/manifest.webmanifest");
   config.addPassthroughCopy("CNAME");
-  config.addPassthroughCopy("ROBOTS.txt");
+  config.addPassthroughCopy("robots.txt");
   config.addPassthroughCopy(".nojekyll");
 
 
