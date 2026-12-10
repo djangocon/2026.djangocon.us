@@ -23,6 +23,7 @@ title: DjangoCon US 2026 Sprints
                 experience levels</span>.
             </p>
             <div class="button-group">
+                {% unless site.phase == "archived" %}
                 <a
                     href="{{ site.ticket_link }}"
                     target="_blank"
@@ -30,6 +31,7 @@ title: DjangoCon US 2026 Sprints
                     class="button"
                     >Reserve your spot</a
                 >
+                {% endunless %}
             </div>
             <p class="mt-4 text-sm text-black-500">
                 Attending sprints is free, all you need to do is secure your
