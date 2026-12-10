@@ -1,0 +1,55 @@
+{% comment %}
+  Coming-soon (landing) homepage body, adapted from the 2025 site.
+  Pair with home/landing-conf-hero.html in the header block.
+{% endcomment %}
+
+<div class="block-container">
+  <div class="wrapper">
+    <h2 class="site-h2 mb-8 text-center lg:mb-12">Latest News</h2>
+
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {% assign news_count = 0 %}
+      {% for post in collections.posts reversed %}
+        {% if news_count < 3 %}
+          {% assign news_count = news_count | plus: 1 %}
+          <article class="featured-news-card">
+            <time
+              class="text-sm tracking-wide text-black-400 uppercase"
+              datetime="{{ post.date }}">{{ post.data.published_datetime | formatDateTime: "MMMM d, yyyy" }}</time>
+            <h3 class="mt-2 font-heading text-xl text-dark-blue lg:text-2xl">
+              <a href="{{ post.url }}" class="reverse-link">{{ post.data.title | escape }}</a>
+            </h3>
+            {%- if post.data.page.excerpt -%}
+              <div class="mt-3 text-sm text-black-500 line-clamp-3">
+                {{ post.data.page.excerpt | markdown }}
+              </div>
+            {%- endif -%}
+          </article>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <div class="mt-8 text-center lg:mt-12">
+      <a href="/news/" class="button">All News</a>
+    </div>
+  </div>
+</div>
+
+<div class="bg-gray-100 block-container">
+  <div class="max-w-2xl text-center wrapper">
+    <h2 class="site-h2 mb-4">Stay tuned</h2>
+    <p class="mb-8 text-lg">
+      Lots more news is coming soon, including opportunity grants, the schedule, and more.
+      Follow along so you don't miss it.
+    </p>
+
+    <div class="justify-center button-group">
+      <a href="{{ site.social.mastodon }}" class="button bg-white">Follow us on Mastodon</a>
+      <a href="{{ site.social.bluesky }}" class="button bg-white">Follow us on Bluesky</a>
+    </div>
+
+    <p class="mt-12">
+      <a href="mailto:{{ site.sponsors_email }}">Interested in sponsorship? Get in touch!</a>
+    </p>
+  </div>
+</div>
