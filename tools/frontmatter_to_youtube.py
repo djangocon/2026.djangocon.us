@@ -94,7 +94,7 @@ def load_talks() -> list[Talk]:
             youtube_id = youtube_id_from(post)
             if post.get("hidden") or not youtube_id:
                 continue
-            talks.append(Talk(path=path, youtube_id=youtube_id, permalink=post["permalink"]))
+            talks.append(Talk(path=path, youtube_id=youtube_id, permalink=str(post["permalink"])))
     return talks
 
 
@@ -118,10 +118,10 @@ def load_template(template: str) -> dict[str, TemplateEntry]:
 
     titles = {
         slug: " ".join(html.unescape(re.sub(r"<[^>]+>", "", raw)).split())
-        for slug, raw in re.findall(r'<span id="copy-([^"]+)-title">(.*?)</span>', page, re.S)
+        for slug, raw in re.findall(r'<span id="copy-([^"]+)-title">(.*?)</span>', page, re.DOTALL)
     }
     entries = {}
-    for slug, raw in re.findall(r'<textarea[^>]*id="copy-([^"]+)"[^>]*>(.*?)</textarea>', page, re.S):
+    for slug, raw in re.findall(r'<textarea[^>]*id="copy-([^"]+)"[^>]*>(.*?)</textarea>', page, re.DOTALL):
         description = youtube_safe(html.unescape(raw).strip())
         url = re.search(r"https?://[^\s]+/talks/[^\s]+/", description)
         if not url or slug not in titles:
@@ -129,7 +129,9 @@ def load_template(template: str) -> dict[str, TemplateEntry]:
         title = youtube_safe(titles[slug])
         if len(title) > YOUTUBE_TITLE_LIMIT:
             title = title[: YOUTUBE_TITLE_LIMIT - 1] + "…"
-        entries[urllib.parse.urlparse(url.group(0)).path] = TemplateEntry(title, description[:YOUTUBE_DESCRIPTION_LIMIT])
+        entries[urllib.parse.urlparse(url.group(0)).path] = TemplateEntry(
+            title, description[:YOUTUBE_DESCRIPTION_LIMIT]
+        )
     return entries
 
 
@@ -169,7 +171,9 @@ def youtube_client(client_secrets: Path, token_path: Path):
 def show_channels(youtube) -> None:
     channels = youtube.channels().list(part="snippet", mine=True).execute().get("items", [])
     if not channels:
-        console.print("[red]Signed in, but this account has no YouTube channel. Sign in again and pick the DjangoCon US brand account.")
+        console.print(
+            "[red]Signed in, but this account has no YouTube channel. Sign in again and pick the DjangoCon US brand account."
+        )
     for channel in channels:
         console.print(f"[green]Signed in as YouTube channel:[/] {channel['snippet']['title']} ({channel['id']})")
 
@@ -203,22 +207,34 @@ def restore_from_backup(youtube, backup: Path, assume_yes: bool) -> None:
         raise typer.Abort()
     current = current_snippets(youtube, list(saved))
     for video_id, snippet in saved.items():
-        update_snippet(youtube, video_id, current.get(video_id, snippet), snippet["title"], snippet.get("description", ""))
+        update_snippet(
+            youtube, video_id, current.get(video_id, snippet), snippet["title"], snippet.get("description", "")
+        )
     console.print(f"[green]Restored {len(saved)} videos.")
 
 
 @app.command()
 def main(
-    dry_mode: Annotated[bool, typer.Option("--dry-mode", "--dry-run", help="Show what would change without updating YouTube")] = False,
-    only: Annotated[list[str] | None, typer.Option(help="Limit to these video IDs or talk file names (repeatable)")] = None,
+    dry_mode: Annotated[
+        bool, typer.Option("--dry-mode", "--dry-run", help="Show what would change without updating YouTube")
+    ] = False,
+    only: Annotated[
+        list[str] | None, typer.Option(help="Limit to these video IDs or talk file names (repeatable)")
+    ] = None,
     update_titles: Annotated[bool, typer.Option(help="Also replace video titles")] = True,
-    template: Annotated[str | None, typer.Option(help="URL or local file of the /speaking/youtube/ page (default: live site)")] = None,
+    template: Annotated[
+        str | None, typer.Option(help="URL or local file of the /speaking/youtube/ page (default: live site)")
+    ] = None,
     yes: Annotated[bool, typer.Option("--yes", help="Don't ask before updating YouTube")] = False,
-    output_dir: Annotated[Path, typer.Option(help="Where to write descriptions/ and backups/")] = ROOT / ".youtube-sync",
-    restore: Annotated[Path | None, typer.Option(help="Restore YouTube titles/descriptions from a backup file and exit")] = None,
+    output_dir: Annotated[Path, typer.Option(help="Where to write descriptions/ and backups/")] = ROOT
+    / ".youtube-sync",
+    restore: Annotated[
+        Path | None, typer.Option(help="Restore YouTube titles/descriptions from a backup file and exit")
+    ] = None,
     login: Annotated[bool, typer.Option("--login", help="Sign in to YouTube, show the channel, and exit")] = False,
     logout: Annotated[bool, typer.Option("--logout", help="Forget the saved YouTube sign-in and exit")] = False,
-    client_secrets: Annotated[Path, typer.Option(help="OAuth client secret JSON from Google Cloud")] = CONFIG_DIR / "client_secret.json",
+    client_secrets: Annotated[Path, typer.Option(help="OAuth client secret JSON from Google Cloud")] = CONFIG_DIR
+    / "client_secret.json",
     token: Annotated[Path, typer.Option(help="Where to cache the signed-in OAuth token")] = CONFIG_DIR / "token.json",
 ) -> None:
     if logout:
@@ -258,7 +274,9 @@ def main(
         (descriptions_dir / f"{talk.path.stem}.txt").write_text(f"{entry.title}\n\n{description}\n")
         snippet = snippets.get(talk.youtube_id)
         if snippet is None:
-            console.print(f"[red]Can't see video {talk.youtube_id} ({talk.path.name}); is this account a manager of the channel?")
+            console.print(
+                f"[red]Can't see video {talk.youtube_id} ({talk.path.name}); is this account a manager of the channel?"
+            )
             continue
         title = entry.title if update_titles else snippet["title"]
         if title != snippet["title"] or description != snippet.get("description", ""):
@@ -281,7 +299,9 @@ def main(
     console.print(table)
 
     if dry_mode:
-        console.print("Dry mode: nothing changed on YouTube. Re-run without --dry-mode to update (try --only TALK first).")
+        console.print(
+            "Dry mode: nothing changed on YouTube. Re-run without --dry-mode to update (try --only TALK first)."
+        )
         return
 
     backups_dir = output_dir / "backups"

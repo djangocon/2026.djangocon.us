@@ -20,6 +20,17 @@
 4. `git add requirements.txt`
 5. Commit and push your changes
 
+## Lint and type-check
+
+Settings live in the root `pyproject.toml`; the `dev` group installs ruff,
+ty (>=1.0.0), and the scripts' dependencies so ty can resolve imports.
+
+```shell
+uv run ruff check tools
+uv run ruff format tools
+uv run ty check
+```
+
 ## Import the schedule from Pretalx
 
 1. Create your schedule in pretalx. This requires marking accepted talks as confirmed
@@ -65,6 +76,7 @@ which installs each script's dependencies for you. All three take `--dry-mode`
 | `tools/youtube_to_frontmatter.py` | YouTube → front matter | adds `video_url` and `youtube_id` to talk files |
 | `tools/frontmatter_to_youtube.py` | front matter → YouTube | sets video titles and descriptions from our template |
 | `tools/captions_to_youtube.py` | caption files → YouTube | uploads caption tracks |
+| `tools/publish_youtube.py` | playlist privacy → YouTube | makes the playlist and its videos public |
 
 ### YouTube → front matter
 
@@ -133,6 +145,24 @@ zip (or folder) of files named after the YouTube video ID, like
   `--undo` with that file deletes those tracks. `--draft` uploads unpublished
   drafts, and `--language` and `--name` set the track language (default `en`)
   and name (default "English").
+
+### Publish the playlist and videos
+
+`tools/publish_youtube.py` makes the playlist and its videos public. Videos
+come from the playlist plus every talk's `youtube_id`, so a talk video missing
+from the playlist is still published (and flagged). Videos still processing
+are skipped.
+
+1. Preview: `uv run tools/publish_youtube.py PLAYLIST_ID --dry-mode`
+2. Try one video: `uv run tools/publish_youtube.py PLAYLIST_ID --only VIDEO_ID`
+   (this also makes the playlist public)
+3. Then the rest: `uv run tools/publish_youtube.py PLAYLIST_ID`
+
+It asks before changing anything and backs up the current privacy settings to
+`.youtube-sync/backups/privacy-<timestamp>.json`. To undo:
+`uv run tools/publish_youtube.py --restore .youtube-sync/backups/privacy-<timestamp>.json`.
+`--privacy unlisted` sets unlisted instead of public. Each video costs 50
+quota units.
 
 ### YouTube API setup
 

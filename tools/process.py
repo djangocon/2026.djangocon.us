@@ -2,13 +2,12 @@ import datetime
 from pathlib import Path
 
 import frontmatter
-from slugify import slugify
 import typer
 import yaml
+from slugify import slugify
 
 import constants
 import models
-
 
 app = typer.Typer()
 REPO_ROOT = Path(__file__).parent.parent
@@ -22,10 +21,7 @@ def generate_manual_schedule_data(
 ):
     """Take the manual schedule entries and write them to YAML"""
     output_file = constants.REPO_ROOT / output_path
-    items = [
-        schedule_item.model_dump(exclude_unset=True)
-        for schedule_item in models.MANUAL_SCHEDULE_ENTRIES
-    ]
+    items = [schedule_item.model_dump(exclude_unset=True) for schedule_item in models.MANUAL_SCHEDULE_ENTRIES]
     data = yaml.dump(items)
     output_file.write_text(data)
 
@@ -96,14 +92,7 @@ def generate_placeholders():
         #     title="Panel Discussion (details TBA)",
         # ),
     ]:
-        filename = (
-            REPO_ROOT
-            / "src"
-            / "_content"
-            / "schedule"
-            / "talks"
-            / schedule_item.filename
-        )
+        filename = REPO_ROOT / "src" / "_content" / "schedule" / "talks" / schedule_item.filename
         post = frontmatter.loads("")
         post.metadata.update(schedule_item.model_dump(exclude_unset=True))
         filename.write_text(frontmatter.dumps(post, indent=4) + "\n")
@@ -129,7 +118,7 @@ def create_opening_remarks(
         start_datetime=start_time,
         track="t0",
         title=f"Opening Remarks ({start_time.strftime('%A')})",
-        permalink=f'/talks/opening-remarks-{start_time.strftime("%A").lower()}/',
+        permalink=f"/talks/opening-remarks-{start_time.strftime('%A').lower()}/",
         room=constants.LARGE_TALK_ROOM,
     )
 
@@ -231,9 +220,9 @@ def copy_organizer_to_presenter(slug: str) -> None:
     presenter_file.write_text(organizer_text)
     organizer_data = frontmatter.loads(organizer_text)
     if filename := organizer_data.metadata.get("photo"):
-        organizer_photo: Path = ORGANIZER_PATH / filename
+        organizer_photo: Path = ORGANIZER_PATH / str(filename)
         organizer_bytes = organizer_photo.read_bytes()
-        output_file: Path = PRESENTER_PATH / filename
+        output_file: Path = PRESENTER_PATH / str(filename)
         output_file.write_bytes(organizer_bytes)
 
 
