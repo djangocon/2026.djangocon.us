@@ -42,11 +42,13 @@ permalink: /tickets/
           <li>For those who can't afford the Individual ticket, a <strong>discounted</strong> ticket is available; see below.</li>
           <li>And for those who want to go above and beyond and support our mission, check out the <strong>Patron</strong> ticket.</li>
         </ul>
+        {% unless site.phase == "archived" %}
         <a
           class="button"
           href="{{ site.ticket_link }}"
           target="_blank"
           rel="noopener noreferrer">Buy Tickets Now<span class="sr-only"> (opens in a new tab)</span></a>
+        {% endunless %}
       </section>
 
       <section class="relative self-start p-6 prose bg-white lg:prose-lg lg:pt-10 card-effect-3">
