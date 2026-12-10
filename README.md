@@ -21,20 +21,17 @@ This opens a local server at `http://localhost:8080/` and watches for changes to
 
 ## Conference Phases
 
-The conference can be in 3 separate phases, controlled under `site.json`:
+The homepage moves through three phases: a coming-soon landing page, the main
+site during the conference cycle, and a post-conference recap.
 
-* `landing`: The conference site consists of a landing page.
-* `active`: The conference site is live and registration may occur.
-* `archived`: The conference is over.
+* The live homepage is `src/index.html`.
+* The post-conference recap lives in `src/_includes/home/archived-conf-home.html`
+  and can be previewed at `/preview/archived/` (`src/preview/archived.html`,
+  not indexed or in the sitemap). Featured talks and photos are set in that
+  page's front matter; the YouTube and photo buttons appear once
+  `youtube_link` and `photos_link` are set in `src/_data/site.json`.
 
-This impacts the rendering of the homepage and display of content in various locations.
-
-NOTE: Various pages are still compiled when in `landing` mode, but are not linked to from the homepage.
-
-Reference:
-
-* `src/index.html`
-* `src/_includes/home/`
+The `phase` value in `site.json` is not wired up yet.
 
 ## Date Formatting
 
